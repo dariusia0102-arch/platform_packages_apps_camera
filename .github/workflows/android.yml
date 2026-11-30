@@ -20,6 +20,7 @@ jobs:
               with open(path, "r") as f:
                   xml = f.read()
               xml = xml.replace("@*android:", "@android:")
+              xml = xml.replace("@android:style/Theme.Dialog.Alert", "@android:style/Theme.Dialog")
               xml = re.sub(r"\s*android:sharedUserId=\"[^\"]+\"", "", xml)
               with open(path, "w") as f:
                   f.write(xml)
