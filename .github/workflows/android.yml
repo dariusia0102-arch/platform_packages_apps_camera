@@ -1,0 +1,39 @@
+name: Build AOSP Camera
+on: [workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '11'
+      - uses: gradle/actions/setup-gradle@v3
+        with:
+          gradle-version: '7.2'
+          cache-disabled: true
+      - run: |
+          python3 -c '
+          import glob, re
+          for path in glob.glob("res/**/*.xml", recursive=True) + ["AndroidManifest.xml"]:
+              with open(path, "r") as f:
+                  xml = f.read()
+              xml = xml.replace("@*android:", "@android:")
+              xml = re.sub(r"\s*android:sharedUserId=\"[^\"]+\"", "", xml)
+              with open(path, "w") as f:
+                  f.write(xml)
+          for path in glob.glob("src/**/*.java", recursive=True):
+              with open(path, "r") as f:
+                  code = f.read()
+              code = code.replace("import com.android.internal.R;", "")
+              code = code.replace("com.android.internal.R", "android.R")
+              with open(path, "w") as f:
+                  f.write(code)
+          '
+      - run: yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses || true
+      - run: gradle assembleDebug --console=plain
+      - uses: actions/upload-artifact@v4
+        with:
+          name: aosp-camera-apk
+          path: build/outputs/apk/debug/*.apk
