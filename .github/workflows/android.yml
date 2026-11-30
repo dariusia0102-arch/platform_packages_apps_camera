@@ -14,15 +14,6 @@ jobs:
           gradle-version: '7.2'
           cache-disabled: true
       - run: |
-          cat << 'EOF' > res/values/attrs_fix.xml
-          <?xml version="1.0" encoding="utf-8"?>
-          <resources>
-              <attr name="orientation" format="integer" />
-              <attr name="modes" format="reference" />
-              <attr name="icons" format="reference" />
-              <attr name="keepEndSpace" format="boolean" />
-          </resources>
-          EOF
           python3 -c '
           import glob, re
           for path in glob.glob("res/**/*.xml", recursive=True) + ["AndroidManifest.xml"]:
